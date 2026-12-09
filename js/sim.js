@@ -8,8 +8,20 @@
   T.FLOOR_Y = 392; // Oberkante des Bodens
   T.GRAVITY = 600; // px/s^2
   T.DT = 1 / 120;
+  T.POWER_RANGE = 120; // so weit reicht das Kabel einer Steckdose
   const SUBSTEPS = 2;
   const MAX_SPEED = 1500;
+
+  // Koerperarten: g = Schwerkraftfaktor, drag = Luftwiderstand 1/s, wind = Windempfindlichkeit
+  T.KINDS = {
+    ball:    { r: 8,  g: 1,     drag: 0,   mass: 1,    wind: 1 },
+    heavy:   { r: 10, g: 1,     drag: 0,   mass: 4,    wind: 0.4 },
+    balloon: { r: 11, g: -0.3,  drag: 1.2, mass: 0.15, wind: 1.6 },
+  };
+  T.bodyOf = function (b) {
+    const k = T.KINDS[b.kind || 'ball'];
+    return { x: b.x, y: b.y, kind: b.kind || 'ball', r: b.r || k.r, g: k.g, drag: k.drag, mass: k.mass, wind: k.wind, vx: 0, vy: 0, rot: 0 };
+  };
 
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   T.clamp = clamp;
@@ -19,11 +31,12 @@
     o = o || {};
     return {
       ax, ay, bx, by,
-      t: o.t === undefined ? 3 : o.t,       // Kapselradius
+      t: o.t === undefined ? 3 : o.t,            // Kapselradius
       rest: o.rest === undefined ? 0.3 : o.rest, // Rueckprall
       fric: o.fric === undefined ? 30 : o.fric,  // Reibungs-Verzoegerung px/s^2
-      sv: o.sv || 0,                         // Oberflaechengeschwindigkeit (Foerderband)
+      sv: o.sv || 0,                             // Oberflaechengeschwindigkeit (Foerderband)
       kind: o.kind || 'solid',
+      trigger: o.trigger || null,                // Stromquelle, die bei Beruehrung anspringt
     };
   };
 
@@ -56,6 +69,7 @@
     let d = Math.hypot(nx, ny);
     const R = b.r + s.t;
     if (d >= R) return false;
+    if (s.trigger) s.trigger.on = true;
     if (d < 1e-6) { nx = 0; ny = -1; d = 1e-6; } else { nx /= d; ny /= d; }
     b.x += nx * (R - d);
     b.y += ny * (R - d);
@@ -81,53 +95,76 @@
     const d = Math.hypot(nx, ny), R = a.r + b.r;
     if (d >= R || d < 1e-6) return;
     nx /= d; ny /= d;
-    const push = (R - d) / 2;
-    a.x -= nx * push; a.y -= ny * push;
-    b.x += nx * push; b.y += ny * push;
+    const ia = 1 / a.mass, ib = 1 / b.mass, sum = ia + ib;
+    a.x -= nx * (R - d) * ia / sum; a.y -= ny * (R - d) * ia / sum;
+    b.x += nx * (R - d) * ib / sum; b.y += ny * (R - d) * ib / sum;
     const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
     if (rel < 0) {
-      const j = (-(1 + 0.6) * rel) / 2;
-      a.vx -= j * nx; a.vy -= j * ny;
-      b.vx += j * nx; b.vy += j * ny;
+      const j = (-(1 + 0.6) * rel) / sum;
+      a.vx -= j * ia * nx; a.vy -= j * ia * ny;
+      b.vx += j * ib * nx; b.vy += j * ib * ny;
     }
   }
 
-  // Alle Formen (Segmente, Windzonen, Ziele) eines Teils
+  const LISTS = ['segs', 'fans', 'goals', 'sockets', 'lamps', 'sources'];
+  // Alle Formen eines Teils (fehlende Listen werden leer ergaenzt)
   T.shapesOf = function (part) {
     const sh = T.PARTS[part.type].shapes(part);
-    return { segs: sh.segs || [], fans: sh.fans || [], goals: sh.goals || [] };
+    for (const k of LISTS) sh[k] = sh[k] || [];
+    return sh;
   };
 
   T.buildWorld = function (level, placed) {
     const W = T.FIELD_W, F = T.FLOOR_Y;
     const world = {
-      time: 0, won: false, winTimer: 0,
-      balls: level.balls.map((b) => ({ x: b.x, y: b.y, r: b.r || 8, vx: 0, vy: 0, rot: 0 })),
+      time: 0, won: false, winTimer: 0, winMode: level.win || 'basket',
+      balls: level.balls.map(T.bodyOf),
       segs: [
         T.seg(-50, F + 20, W + 50, F + 20, { t: 20, fric: 60, kind: 'border' }), // Boden
         T.seg(-20, -2000, -20, F + 20, { t: 20, kind: 'border' }),              // linke Wand
         T.seg(W + 20, -2000, W + 20, F + 20, { t: 20, kind: 'border' }),        // rechte Wand
+        T.seg(-50, -20, W + 50, -20, { t: 20, kind: 'border' }),                // Decke
       ],
-      fans: [], goals: [],
+      fans: [], goals: [], sockets: [], lamps: [], sources: [],
     };
     for (const p of level.fixed.concat(placed || [])) {
       const sh = T.shapesOf(p);
-      world.segs.push(...sh.segs);
-      world.fans.push(...sh.fans);
-      world.goals.push(...sh.goals);
+      for (const k of LISTS) world[k].push(...sh[k]);
     }
+    T.updatePower(world);
     return world;
+  };
+
+  // Naechste Steckdose in Kabelreichweite (oder null)
+  T.socketFor = function (world, x, y) {
+    let best = null, bd = T.POWER_RANGE;
+    for (const s of world.sockets) {
+      const d = Math.hypot(s.x - x, s.y - y);
+      if (d <= bd) { bd = d; best = s; }
+    }
+    return best;
+  };
+  // Strom verteilen: Quelle -> Steckdose -> Geraet in Reichweite
+  T.updatePower = function (world) {
+    for (const s of world.sockets) {
+      s.live = !s.src || world.sources.some((q) => q.id === s.src && q.on);
+    }
+    for (const dev of world.fans.concat(world.lamps)) {
+      dev.socket = T.socketFor(world, dev.px, dev.py);
+      dev.on = !!(dev.socket && dev.socket.live);
+    }
   };
 
   T.step = function (world, dt) {
     const h = dt / SUBSTEPS;
     for (let n = 0; n < SUBSTEPS; n++) {
       for (const b of world.balls) {
-        b.vy += T.GRAVITY * h;
+        b.vy += T.GRAVITY * b.g * h;
+        if (b.drag) { const k = Math.max(0, 1 - b.drag * h); b.vx *= k; b.vy *= k; }
         for (const f of world.fans) {
-          if (b.x > f.x && b.x < f.x + f.w && b.y > f.y && b.y < f.y + f.h) {
+          if (f.on && b.x > f.x && b.x < f.x + f.w && b.y > f.y && b.y < f.y + f.h) {
             const dist = f.dir > 0 ? b.x - f.x : f.x + f.w - b.x;
-            b.vx += f.dir * f.acc * (1 - dist / f.w) * h;
+            b.vx += f.dir * f.acc * b.wind * (1 - dist / f.w) * h;
           }
         }
         const sp = Math.hypot(b.vx, b.vy);
@@ -142,18 +179,23 @@
           collideBalls(world.balls[i], world.balls[j]);
     }
     world.time += dt;
-    // Ziel: Kugel 0 liegt ruhig in einem Korb
-    const b = world.balls[0];
-    let inside = false;
-    for (const g of world.goals) {
-      if (b.x > g.x && b.x < g.x + g.w && b.y > g.y && b.y < g.y + g.h &&
-          Math.hypot(b.vx, b.vy) < 60) inside = true;
+    T.updatePower(world);
+
+    let done = false;
+    if (world.winMode === 'lamp') {          // alle Lampen leuchten
+      done = world.lamps.length > 0 && world.lamps.every((l) => l.on);
+    } else {                                 // Koerper 0 liegt ruhig in einem Korb
+      const b = world.balls[0];
+      for (const g of world.goals) {
+        if (b.x > g.x && b.x < g.x + g.w && b.y > g.y && b.y < g.y + g.h &&
+            Math.hypot(b.vx, b.vy) < 60) done = true;
+      }
     }
-    world.winTimer = inside ? world.winTimer + dt : 0;
+    world.winTimer = done ? world.winTimer + dt : 0;
     if (world.winTimer > 0.4) world.won = true;
   };
 
-  // Darf das Teil hier liegen? (im Feld, keine Ueberschneidung mit anderen Teilen/Kugeln)
+  // Darf das Teil hier liegen? (im Feld, keine Ueberschneidung mit anderen Teilen/Koerpern)
   T.validPlacement = function (level, placed, part, ignoreIndex) {
     const def = T.PARTS[part.type];
     if (part.x - def.w / 2 < 0 || part.x + def.w / 2 > T.FIELD_W) return false;
@@ -166,7 +208,7 @@
           if (T.segSegDist(p, q) < 2) return false;
     for (const b of level.balls)
       for (const p of mine)
-        if (pointSegDist(b.x, b.y, p) < (b.r || 8) + p.t + 1) return false;
+        if (pointSegDist(b.x, b.y, p) < T.bodyOf(b).r + p.t + 1) return false;
     return true;
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

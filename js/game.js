@@ -4,7 +4,10 @@
   const T = window.TM, R = T.Render;
   const $ = (id) => document.getElementById(id);
   const canvas = $('field'), ctx = canvas.getContext('2d');
-  const level = T.LEVELS[0];
+  let level = T.LEVELS[0], levelIndex = 0;
+  const builds = T.LEVELS.map(() => []); // Aufbau des Spielers je Level
+  let solved = [];
+  try { solved = JSON.parse(localStorage.getItem('kettenwerk.solved') || '[]'); } catch (e) { /* ohne Speicher spielen */ }
   const GRID = 2;
 
   let placed = [];        // vom Spieler gesetzte Teile {type,x,y,flip}
@@ -22,6 +25,28 @@
     scale = rect.width / T.FIELD_W;
   }
   window.addEventListener('resize', resize);
+
+  // ---------- Level ----------
+  function loadLevel(i) {
+    if (running) toggleRun();
+    builds[levelIndex] = placed;
+    levelIndex = i; level = T.LEVELS[i]; placed = builds[i];
+    selected = -1; drag = null;
+    $('goal').textContent = 'Level ' + level.id + ' – ' + level.title + ': ' + level.goal;
+    $('hint').textContent = level.hint; $('hint').hidden = true;
+    $('overlay').hidden = true;
+    refreshUi();
+  }
+  function buildLevelBar() {
+    const bar = $('levels'); bar.innerHTML = '';
+    T.LEVELS.forEach((l, i) => {
+      const b = document.createElement('button');
+      b.textContent = l.id; b.title = l.title;
+      b.className = (i === levelIndex ? 'current ' : '') + (solved.includes(l.id) ? 'solved' : '');
+      b.addEventListener('click', () => loadLevel(i));
+      bar.appendChild(b);
+    });
+  }
 
   // ---------- Bauteilleiste ----------
   const left = (type) => level.inventory[type] - placed.filter((p) => p.type === type).length;
@@ -122,6 +147,7 @@
   $('flip').addEventListener('click', flipSelected);
   $('remove').addEventListener('click', removeSelected);
   $('again').addEventListener('click', toggleRun);
+  $('next').addEventListener('click', () => loadLevel(levelIndex + 1));
   $('hintBtn').addEventListener('click', () => { $('hint').hidden = !$('hint').hidden; });
   window.addEventListener('keydown', (e) => {
     if (e.key === ' ') { e.preventDefault(); toggleRun(); }
@@ -136,7 +162,7 @@
     $('flip').disabled = running || !p || !T.PARTS[p.type].flippable;
     $('remove').disabled = running || !p;
     document.body.classList.toggle('running', running);
-    buildBin();
+    buildBin(); buildLevelBar();
   }
 
   // ---------- Schleife ----------
@@ -148,45 +174,62 @@
         T.step(world, T.DT); acc -= T.DT;
         if (world.won && $('overlay').hidden) {
           $('overlayText').textContent = 'Level ' + level.id + ' gelöst in ' + world.time.toFixed(1) + ' s.';
+          $('next').hidden = levelIndex + 1 >= T.LEVELS.length;
           $('overlay').hidden = false;
+          if (!solved.includes(level.id)) {
+            solved.push(level.id);
+            try { localStorage.setItem('kettenwerk.solved', JSON.stringify(solved)); } catch (e) { /* egal */ }
+            buildLevelBar();
+          }
         }
       }
     }
     render(now / 1000);
     requestAnimationFrame(frame);
   }
-  function render(clock) {
+  function render() {
     const k = canvas.width / T.FIELD_W;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     R.background(ctx);
     const time = running ? world.time : 0;
-    for (const p of level.fixed) R.part(ctx, p, time, running);
+    // Im Baumodus zeigt eine Vorschauwelt, welches Geraet an welcher Steckdose haengt
+    const newPart = drag && drag.index < 0 ? [drag.part] : [];
+    const view = running ? world : T.buildWorld(level, placed.concat(newPart));
+    const on = new Map();
+    for (const q of view.sources) on.set(q.part, q.on);
+    for (const q of view.sockets) on.set(q.part, running ? q.live : !q.src);
+    for (const q of view.fans.concat(view.lamps)) on.set(q.part, running && q.on);
+    for (const d of view.fans.concat(view.lamps)) {
+      if (d.socket) R.cable(ctx, d.px, d.py, d.socket.x, d.socket.y, running && d.socket.live);
+    }
+    for (const p of level.fixed) R.part(ctx, p, time, running, on.get(p));
     placed.forEach((p, i) => {
       if (drag && drag.index === i) return;
-      R.part(ctx, p, time, running);
+      R.part(ctx, p, time, running, on.get(p));
       if (!running && i === selected) R.selection(ctx, p, true);
     });
-    for (const b of running ? world.balls : level.balls.map((b) => ({ x: b.x, y: b.y, r: b.r || 8, rot: 0.6 })))
-      R.ball(ctx, b);
+    for (const b of view.balls) R.ball(ctx, b);
     if (drag) {
       ctx.globalAlpha = drag.ok ? 0.9 : 0.55;
-      R.part(ctx, drag.part, 0, false);
+      R.part(ctx, drag.part, 0, false, false);
       ctx.globalAlpha = 1;
       R.selection(ctx, drag.part, drag.ok);
+    }
+    if (!running) for (const d of view.fans.concat(view.lamps)) {
+      if (!d.socket) R.noPower(ctx, d.px, d.py - 28);
     }
   }
 
   // ---------- Start ----------
-  $('goal').textContent = 'Level ' + level.id + ' – ' + level.title + ': ' + level.goal;
-  $('hint').textContent = level.hint;
-  const dbg = new URLSearchParams(location.search).get('debug');
-  if (dbg) placed = level.solution.map((p) => Object.assign({}, p)); // ?debug=solution | run
-  resize(); refreshUi();
+  const params = new URLSearchParams(location.search), dbg = params.get('debug');
+  resize();
+  loadLevel(T.clamp((+params.get('level') || 1) - 1, 0, T.LEVELS.length - 1)); // ?level=3
+  if (dbg) { placed = level.solution.map((p) => Object.assign({}, p)); refreshUi(); } // ?debug=solution | run
   if (dbg === 'run') { // ?debug=run&t=5 spult die Simulation vor
     toggleRun();
-    const t = +new URLSearchParams(location.search).get('t') || 0;
+    const t = +params.get('t') || 0;
     for (let i = 0; i < t / T.DT && !world.won; i++) T.step(world, T.DT);
   }
-  window.TMGame = { get placed() { return placed; }, get world() { return world; } };
+  window.TMGame = { get placed() { return placed; }, get world() { return world; }, loadLevel };
   requestAnimationFrame(frame);
 })();
