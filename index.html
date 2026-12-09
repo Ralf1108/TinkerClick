@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kettenwerk</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Kettenwerk</h1>
+    <p id="goal"></p>
+  </header>
+  <div id="stage">
+    <canvas id="field"></canvas>
+    <div id="overlay" hidden>
+      <div class="card">
+        <h2>Geschafft!</h2>
+        <p id="overlayText"></p>
+        <button id="again">Weiterbasteln</button>
+      </div>
+    </div>
+  </div>
+  <div id="side">
+    <div id="controls">
+      <button id="run" class="primary">▶ Start</button>
+      <button id="flip" disabled>⇄ Umdrehen</button>
+      <button id="remove" disabled>✕ Entfernen</button>
+      <button id="hintBtn">? Tipp</button>
+    </div>
+    <p id="hint" hidden></p>
+    <div id="bin"></div>
+  </div>
+</div>
+<script src="js/sim.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

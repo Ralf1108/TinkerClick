@@ -1,0 +1,4 @@
+# Fremde Spieldateien gehoeren nicht ins Repo
+binaries/
+node_modules/
+*.log
