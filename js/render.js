@@ -1,4 +1,4 @@
-// Kettenwerk – Zeichnen (eigene, prozedurale Grafik)
+// TinkerClick – Zeichnen (eigene, prozedurale Grafik)
 (function (G) {
   'use strict';
   const T = G.TM;

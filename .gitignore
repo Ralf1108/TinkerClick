@@ -1,4 +1,25 @@
-# Fremde Spieldateien gehoeren nicht ins Repo
+# Third-party game files used only as a private reference - never commit
 binaries/
+
+# Dependencies and logs
 node_modules/
 *.log
+npm-debug.log*
+
+# Local test output and scratch files
+out*.png
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local Claude Code settings
+.claude/settings.local.json

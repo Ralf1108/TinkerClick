@@ -1,4 +1,4 @@
-// Kettenwerk – Physik und Simulation (laeuft im Browser und in Node)
+// TinkerClick – Physik und Simulation (laeuft im Browser und in Node)
 (function (G) {
   'use strict';
   const T = (G.TM = G.TM || {});

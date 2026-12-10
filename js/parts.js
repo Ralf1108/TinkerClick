@@ -1,4 +1,4 @@
-// Kettenwerk – Bauteile: Abmessungen und Kollisionsformen
+// TinkerClick – Bauteile: Abmessungen und Kollisionsformen
 (function (G) {
   'use strict';
   const T = (G.TM = G.TM || {});

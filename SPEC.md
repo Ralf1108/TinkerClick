@@ -1,4 +1,4 @@
-# Kettenwerk – Spezifikation
+# TinkerClick – Spezifikation
 
 ## Spielprinzip
 Jedes Level zeigt eine unfertige Maschine und ein Ziel. Der Spieler zieht Teile aus der Leiste aufs

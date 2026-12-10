@@ -1,4 +1,4 @@
-// Kettenwerk – Leveldaten (eigene Entwuerfe)
+// TinkerClick – Leveldaten (eigene Entwuerfe)
 // balls[0] ist der Zielkoerper fuer Korb-Level. win: 'basket' (Standard) oder 'lamp'.
 (function (G) {
   'use strict';

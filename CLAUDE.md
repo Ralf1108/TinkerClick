@@ -1,9 +1,13 @@
-# Kettenwerk
+# TinkerClick
 
 Eigenständiges Physik-Rätselspiel für den Browser (Genre: Kettenreaktions-Maschinen).
 Eigener Name, eigene prozedurale Grafik, eigene Level. **Kein Nachbau eines bestehenden Spiels:**
 Der Ordner `binaries/` enthält fremde Spieldateien, wird nicht entpackt, nicht verwendet und ist
 per `.gitignore` vom Repo ausgeschlossen.
+
+GitHub: https://github.com/Ralf1108/TinkerClick (Branch `main`, Lizenz MIT). README, Lizenz und
+Commit-Messages sind auf Englisch; der Spieltext ist noch Deutsch. Der README-Screenshot liegt in
+`docs/screenshot.png` (erzeugt mit `?level=6&debug=run&t=4`).
 
 Details zu Spielregeln, Physik und Datenformaten: siehe [SPEC.md](SPEC.md).
 
@@ -36,7 +40,7 @@ Alle Skripte hängen sich an `globalThis.TM` (keine Module, damit `file://` funk
 
 ## Stand
 - 6 Level spielbar und lösbar (Test prüft alle). Levelauswahl oben, gelöste Level werden in
-  `localStorage` (`kettenwerk.solved`) gemerkt; der Aufbau je Level bleibt bis zum Neuladen erhalten.
+  `localStorage` (`tinkerclick.solved`) gemerkt; der Aufbau je Level bleibt bis zum Neuladen erhalten.
 - Teile: Rampe, Förderband, Trampolin, Ventilator, Lampe, Steckdose, Schalter, Hamsterrad, Korb, Balken.
   Körper: Kugel, schwere Kugel, Ballon.
 - Level abstimmen: Positionen nicht raten, sondern per Node-Skript abtasten (Welt mit `TM.buildWorld`

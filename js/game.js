@@ -1,4 +1,4 @@
-// Kettenwerk – Spielablauf, Eingabe, Bauteilleiste
+// TinkerClick – Spielablauf, Eingabe, Bauteilleiste
 (function () {
   'use strict';
   const T = window.TM, R = T.Render;
@@ -7,7 +7,7 @@
   let level = T.LEVELS[0], levelIndex = 0;
   const builds = T.LEVELS.map(() => []); // Aufbau des Spielers je Level
   let solved = [];
-  try { solved = JSON.parse(localStorage.getItem('kettenwerk.solved') || '[]'); } catch (e) { /* ohne Speicher spielen */ }
+  try { solved = JSON.parse(localStorage.getItem('tinkerclick.solved') || localStorage.getItem('kettenwerk.solved') || '[]'); } catch (e) { /* ohne Speicher spielen */ }
   const GRID = 2;
 
   let placed = [];        // vom Spieler gesetzte Teile {type,x,y,flip}
@@ -178,7 +178,7 @@
           $('overlay').hidden = false;
           if (!solved.includes(level.id)) {
             solved.push(level.id);
-            try { localStorage.setItem('kettenwerk.solved', JSON.stringify(solved)); } catch (e) { /* egal */ }
+            try { localStorage.setItem('tinkerclick.solved', JSON.stringify(solved)); } catch (e) { /* egal */ }
             buildLevelBar();
           }
         }
