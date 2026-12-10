@@ -1,5 +1,7 @@
 # TinkerClick
 
+**[▶ Play it in your browser](https://ralf1108.github.io/TinkerClick/)**
+
 A small physics puzzle game for the browser about building chain reactions.
 Place ramps, conveyor belts, trampolines, fans and switches, press **Start**,
 and watch your contraption roll the ball into the basket.
@@ -19,7 +21,8 @@ and watch your contraption roll the ball into the basket.
 
 ## Play
 
-Open `index.html` in any modern browser. That's it.
+Play online at **https://ralf1108.github.io/TinkerClick/** or open `index.html` in any modern
+browser. No install needed.
 
 1. Pick a level at the top.
 2. Drag parts from the bin below the playfield onto the board.
@@ -69,6 +72,11 @@ from `file://`.
 - More parts (rope, gears)
 - Real rotational physics for bodies
 - English translation of the in-game text
+
+## Deployment
+
+Every push to `main` runs the level tests and then deploys the game to GitHub Pages
+(`.github/workflows/pages.yml`). Only `index.html`, `css/` and `js/` are published.
 
 ## License
 

@@ -41,6 +41,8 @@ Alle Skripte hängen sich an `globalThis.TM` (keine Module, damit `file://` funk
 ## Stand
 - 6 Level spielbar und lösbar (Test prüft alle). Levelauswahl oben, gelöste Level werden in
   `localStorage` (`tinkerclick.solved`) gemerkt; der Aufbau je Level bleibt bis zum Neuladen erhalten.
+- Deployment: `.github/workflows/pages.yml` testet und veröffentlicht `index.html`, `css/`, `js/`
+  bei jedem Push auf `main` nach https://ralf1108.github.io/TinkerClick/ (Pages-Quelle: GitHub Actions).
 - Teile: Rampe, Förderband, Trampolin, Ventilator, Lampe, Steckdose, Schalter, Hamsterrad, Korb, Balken.
   Körper: Kugel, schwere Kugel, Ballon.
 - Level abstimmen: Positionen nicht raten, sondern per Node-Skript abtasten (Welt mit `TM.buildWorld`
