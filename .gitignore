@@ -2,3 +2,5 @@
 binaries/
 node_modules/
 *.log
+# Eigenes Projekt mit eigenem Repo
+A10-Cuba/
