@@ -1,0 +1,14 @@
+{
+  "name": "TinkerClick",
+  "short_name": "TinkerClick",
+  "description": "Build chain-reaction machines: place the parts, press Start, watch it go.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101a2c",
+  "theme_color": "#172338",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
