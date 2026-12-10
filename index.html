@@ -3,38 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TinkerClick</title>
+<title>TinkerClick – build chain-reaction machines</title>
+<meta name="description" content="A free browser physics puzzle: place ramps, fans and switches, press Start and watch the chain reaction.">
+<meta name="theme-color" content="#172338">
+<meta property="og:title" content="TinkerClick">
+<meta property="og:description" content="Build the machine. Press Start. Watch it go. A free physics puzzle for your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ralf1108.github.io/TinkerClick/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>TinkerClick</h1>
-    <nav id="levels" aria-label="Levels"></nav>
+    <button id="home" class="logo" title="Title screen">Tinker<span>Click</span></button>
+    <button id="levelsBtn" title="Choose a level"><i data-i="grid"></i><span id="levelLabel"></span></button>
+    <button id="sound" title="Sound on/off" aria-label="Sound on/off"></button>
     <p id="goal"></p>
   </header>
   <div id="stage">
-    <canvas id="field"></canvas>
-    <div id="overlay" hidden>
-      <div class="card">
-        <h2>Solved!</h2>
-        <p id="overlayText"></p>
-        <button id="next" class="primary">Next level</button>
-        <button id="again">Keep tinkering</button>
+    <canvas id="field" aria-label="Game board"></canvas>
+    <div id="partTools" hidden>
+      <button id="flip" title="Flip (R)" aria-label="Flip"><i data-i="flip"></i></button>
+      <button id="remove" title="Remove (Delete)" aria-label="Remove"><i data-i="x"></i></button>
+    </div>
+    <div id="toast" hidden></div>
+    <div id="sheet" hidden>
+      <div id="stars" aria-hidden="true"></div>
+      <h2 id="sheetTitle"></h2>
+      <p id="sheetText"></p>
+      <ul id="starList"></ul>
+      <div class="row">
+        <button id="sheetMain" class="primary"></button>
+        <button id="sheetAlt"></button>
       </div>
     </div>
   </div>
   <div id="side">
     <div id="controls">
-      <button id="run" class="primary">▶ Start</button>
-      <button id="flip" disabled>⇄ Flip</button>
-      <button id="remove" disabled>✕ Remove</button>
-      <button id="hintBtn">? Hint</button>
+      <button id="run" class="primary" title="Start / Stop (Space)"></button>
+      <button id="undo" title="Undo (Ctrl+Z)"><i data-i="undo"></i><span>Undo</span></button>
+      <button id="reset" title="Remove all your parts"><i data-i="reset"></i><span>Reset</span></button>
+      <button id="hintBtn" title="Hint (H)"><i data-i="bulb"></i><span>Hint</span></button>
     </div>
-    <p id="hint" hidden></p>
+    <div id="hint" hidden>
+      <p id="hintText"></p>
+      <button id="showSolution">Show me where the parts go (costs a star)</button>
+    </div>
     <div id="bin"></div>
   </div>
 </div>
+
+<div id="coach" hidden><div class="ring"></div><div class="dot"></div></div>
+
+<section id="title" class="screen" hidden>
+  <canvas id="demo" width="960" height="600"></canvas>
+  <div class="veil"></div>
+  <div class="box">
+    <h1 class="biglogo"><span>Tinker</span><span>Click</span></h1>
+    <p class="tag">Build the machine. Press Start. Watch it go.</p>
+    <button id="play" class="primary big"></button>
+    <button id="toLevels" class="big"><i data-i="grid"></i><span>Levels</span></button>
+    <p id="titleStars" class="starline"></p>
+  </div>
+</section>
+
+<section id="map" class="screen" hidden>
+  <div class="mapHead">
+    <button id="mapBack" aria-label="Back"><i data-i="back"></i></button>
+    <h2>Choose a level</h2>
+    <span id="mapStars" class="starline"></span>
+  </div>
+  <div id="tiles"></div>
+</section>
+
+<section id="finale" class="screen" hidden>
+  <div class="veil"></div>
+  <div class="box">
+    <div class="trophy" aria-hidden="true"></div>
+    <h2>Workshop complete!</h2>
+    <p id="finaleText" class="tag"></p>
+    <p id="finaleStars" class="starline"></p>
+    <button id="finaleLevels" class="primary big"><i data-i="grid"></i><span>Levels</span></button>
+    <button id="finaleHome" class="big">Title screen</button>
+  </div>
+</section>
+
 <script src="js/sim.js"></script>
 <script src="js/parts.js"></script>
 <script src="js/levels.js"></script>
