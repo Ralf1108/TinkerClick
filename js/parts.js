@@ -24,7 +24,7 @@
     trampoline: {
       name: 'Trampoline', w: 52, h: 22,
       shapes: (p) => ({
-        segs: [seg(p.x - 21, p.y - 6, p.x + 21, p.y - 6, { t: 3, rest: 0.92, fric: 10, kind: 'bouncy' })],
+        segs: [seg(p.x - 21, p.y - 6, p.x + 21, p.y - 6, { t: 3, rest: 0.92, fric: 10, kind: 'bouncy', part: p })],
       }),
     },
     // Foerderband (Federwerk, braucht keinen Strom): traegt nach rechts (flip = links)
@@ -65,10 +65,10 @@
     },
     // Hamsterrad: der Hamster schlaeft, bis etwas an den Kaefig stoesst; dann laeuft er und liefert Strom
     hamster: {
-      name: 'Hamster wheel', w: 44, h: 40,
+      name: 'Hamster wheel', w: 58, h: 54,
       shapes: (p) => {
         const src = { id: p.id, on: false, part: p };
-        return { sources: [src], segs: box(p.x - 20, p.y - 18, p.x + 20, p.y + 18, { t: 2, rest: 0.2, kind: 'hidden', trigger: src }) };
+        return { sources: [src], segs: box(p.x - 27, p.y - 25, p.x + 27, p.y + 25, { t: 2, rest: 0.2, kind: 'hidden', trigger: src }) };
       },
     },
     // Zielkorb

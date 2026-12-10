@@ -1,4 +1,4 @@
-// Prueft: Level 1 ist ohne Teile nicht geloest, mit der Referenzloesung schon.
+// Prueft fuer jedes Level: ohne Teile nicht geloest, mit der Referenzloesung schon.
 require('../js/sim.js'); require('../js/parts.js'); require('../js/levels.js');
 const T = globalThis.TM;
 function run(level, placed, secs, trace) {

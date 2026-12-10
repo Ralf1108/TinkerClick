@@ -37,6 +37,7 @@
       sv: o.sv || 0,                             // Oberflaechengeschwindigkeit (Foerderband)
       kind: o.kind || 'solid',
       trigger: o.trigger || null,                // Stromquelle, die bei Beruehrung anspringt
+      part: o.part || null,                      // zugehoeriges Teil (fuer Effekte)
     };
   };
 
@@ -69,12 +70,13 @@
     let d = Math.hypot(nx, ny);
     const R = b.r + s.t;
     if (d >= R) return false;
-    if (s.trigger) s.trigger.on = true;
+    if (s.trigger && !s.trigger.on) { s.trigger.on = true; emit({ type: 'trigger', x: b.x, y: b.y, part: s.trigger.part }); }
     if (d < 1e-6) { nx = 0; ny = -1; d = 1e-6; } else { nx /= d; ny /= d; }
     b.x += nx * (R - d);
     b.y += ny * (R - d);
     const vn = b.vx * nx + b.vy * ny;
     if (vn < 0) {
+      if (vn < -70) emit({ type: 'hit', x: b.x - nx * b.r, y: b.y - ny * b.r, speed: -vn, kind: s.kind, body: b.kind, part: s.part });
       const e = -vn < 40 ? 0 : s.rest; // kleine Stoesse schlucken -> ruhiges Aufliegen
       b.vx -= (1 + e) * vn * nx;
       b.vy -= (1 + e) * vn * ny;
@@ -90,6 +92,10 @@
     return true;
   }
 
+  // Ereignisse fuer Ton und Effekte; die Simulation selbst haengt nicht davon ab
+  let events = null;
+  function emit(e) { if (events && events.length < 64) events.push(e); }
+
   function collideBalls(a, b) {
     let nx = b.x - a.x, ny = b.y - a.y;
     const d = Math.hypot(nx, ny), R = a.r + b.r;
@@ -100,6 +106,7 @@
     b.x += nx * (R - d) * ib / sum; b.y += ny * (R - d) * ib / sum;
     const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
     if (rel < 0) {
+      if (rel < -70) emit({ type: 'hit', x: a.x + nx * a.r, y: a.y + ny * a.r, speed: -rel, kind: 'ball', body: a.kind });
       const j = (-(1 + 0.6) * rel) / sum;
       a.vx -= j * ia * nx; a.vy -= j * ia * ny;
       b.vx += j * ib * nx; b.vy += j * ib * ny;
@@ -117,7 +124,7 @@
   T.buildWorld = function (level, placed) {
     const W = T.FIELD_W, F = T.FLOOR_Y;
     const world = {
-      time: 0, won: false, winTimer: 0, winMode: level.win || 'basket',
+      time: 0, won: false, winTimer: 0, restTimer: 0, events: [], winMode: level.win || 'basket',
       balls: level.balls.map(T.bodyOf),
       segs: [
         T.seg(-50, F + 20, W + 50, F + 20, { t: 20, fric: 60, kind: 'border' }), // Boden
@@ -157,6 +164,7 @@
 
   T.step = function (world, dt) {
     const h = dt / SUBSTEPS;
+    events = world.events;
     for (let n = 0; n < SUBSTEPS; n++) {
       for (const b of world.balls) {
         b.vy += T.GRAVITY * b.g * h;
@@ -192,6 +200,10 @@
       }
     }
     world.winTimer = done ? world.winTimer + dt : 0;
+    // restTimer: wie lange schon alles still liegt (das Spiel bietet dann einen neuen Versuch an)
+    let still = true;
+    for (const b of world.balls) if (Math.hypot(b.vx, b.vy) > 6) still = false;
+    world.restTimer = still ? world.restTimer + dt : 0;
     if (world.winTimer > 0.4) world.won = true;
   };
 
