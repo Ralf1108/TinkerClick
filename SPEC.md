@@ -1,102 +1,100 @@
-# TinkerClick – Spezifikation
+# TinkerClick – Specification
 
-## Spielprinzip
-Jedes Level zeigt eine unfertige Maschine und ein Ziel. Der Spieler zieht Teile aus der Leiste aufs
-Feld, drückt Start und sieht zu, ob die Kettenreaktion das Ziel erreicht. Stopp setzt alles auf den
-Bauzustand zurück; Teile bleiben liegen und können weiter verändert werden.
+## Gameplay
+Each level shows an unfinished machine and a goal. The player drags parts from the bin onto the
+board, presses Start and watches whether the chain reaction reaches the goal. Stop resets everything
+to the build state; parts stay where they are and can still be changed.
 
-## Spielfeld
-- Logische Größe 640 × 400, y zeigt nach unten. Boden-Oberkante bei y = 392, Wände links und rechts.
-- Das Canvas skaliert auf die Fensterbreite; alle Spielkoordinaten bleiben logisch.
-- Teile rasten auf ein 2-px-Raster ein.
+## Board
+- Logical size 640 × 400, y points down. Top of the floor at y = 392, walls left and right.
+- The canvas scales to the window width; all game coordinates stay logical.
+- Parts snap to a 2 px grid.
 
-## Bedienung
-| Aktion | Maus/Touch | Tastatur |
+## Controls
+| Action | Mouse/touch | Keyboard |
 |---|---|---|
-| Teil setzen | aus der Leiste aufs Feld ziehen | – |
-| Teil verschieben | auf dem Feld ziehen | – |
-| Teil auswählen | antippen | – |
-| Umdrehen | Knopf „Umdrehen“ | R |
-| Entfernen | Knopf „Entfernen“ oder zurück in die Leiste ziehen | Entf |
-| Start/Stopp | Knopf | Leertaste |
-| Level wechseln | Zahlenknöpfe oben, nach dem Sieg „Nächstes Level“ | – |
+| Place part | drag from the bin onto the board | – |
+| Move part | drag on the board | – |
+| Select part | tap | – |
+| Flip | "Flip" button | R |
+| Remove | "Remove" button or drag back into the bin | Delete |
+| Start/Stop | button | Space |
+| Change level | number buttons at the top, "Next level" after a win | – |
 
-Bei Touch erscheint ein neues Teil 30 px über dem Finger, damit es sichtbar bleibt. Ungültige
-Positionen (rot gestrichelt) werden nicht angenommen: neue Teile gehen zurück in die Leiste,
-verschobene Teile springen an ihre alte Stelle.
+On touch, a new part appears 30 px above the finger so it stays visible. Invalid positions (dashed
+red) are rejected: new parts go back to the bin, moved parts jump back to where they were.
 
-## Physik (`js/sim.js`)
-- Fester Zeitschritt 1/120 s mit 2 Teilschritten, Schwerkraft 600 px/s², Tempolimit 1500 px/s.
-- Bewegliche Körper sind Kreise. Alles Feste besteht aus Kapseln (Strecke a–b mit Radius `t`).
-  Das Feld hat Boden, zwei Wände und eine Decke.
-- Kollision Körper–Kapsel: Körper wird herausgeschoben, die Normalgeschwindigkeit mit `rest`
-  gespiegelt (unter 40 px/s ohne Rückprall, damit Körper ruhig liegen), entlang der Fläche bremst
-  `fric` (px/s²) relativ zur Bandgeschwindigkeit `sv`.
-- Körper–Körper: Stoß mit Massen, Rückprall 0,6.
-- Windzonen (Ventilator): Rechteck, Beschleunigung fällt linear mit dem Abstand auf null und wird
-  mit der Windempfindlichkeit des Körpers multipliziert.
+## Physics (`js/sim.js`)
+- Fixed time step 1/120 s with 2 substeps, gravity 600 px/s², speed limit 1500 px/s.
+- Moving bodies are circles. Everything static is made of capsules (segment a–b with radius `t`).
+  The board has a floor, two walls and a ceiling.
+- Body–capsule collision: the body is pushed out, its normal velocity is reflected with `rest`
+  (no bounce below 40 px/s so bodies come to rest), and `fric` (px/s²) brakes it along the surface
+  relative to the belt speed `sv`.
+- Body–body: impact with masses, restitution 0.6.
+- Wind zones (fan): rectangle; the acceleration falls off linearly with distance to zero and is
+  multiplied by the body's wind sensitivity.
 
-### Körperarten (`TM.KINDS`)
-| Art | Radius | Schwerkraft | Luftwiderstand | Masse | Wind |
+### Body kinds (`TM.KINDS`)
+| Kind | Radius | Gravity | Air drag | Mass | Wind |
 |---|---|---|---|---|---|
-| `ball` Kugel | 8 | 1 | 0 | 1 | 1 |
-| `heavy` schwere Kugel | 10 | 1 | 0 | 4 | 0,4 |
-| `balloon` Ballon | 11 | −0,3 (steigt) | 1,2 /s | 0,15 | 1,6 |
+| `ball` ball | 8 | 1 | 0 | 1 | 1 |
+| `heavy` heavy ball | 10 | 1 | 0 | 4 | 0.4 |
+| `balloon` balloon | 11 | −0.3 (rises) | 1.2 /s | 0.15 | 1.6 |
 
-## Strom
-- **Quellen** haben eine Kennung `id` und sind anfangs aus. Der **Schalter** springt an, sobald ihn
-  ein Körper berührt; das **Hamsterrad**, sobald etwas an den Käfig stößt. Beide bleiben danach an.
-- **Steckdosen** gehören über `src` zu einer Quelle und führen Strom, wenn diese an ist. Ohne `src`
-  führen sie immer Strom.
-- **Geräte** (Ventilator, Lampe) hängen automatisch an der nächsten Steckdose im Umkreis von 120 px
-  (`TM.POWER_RANGE`) und laufen nur, wenn diese Strom führt. Das Kabel wird gezeichnet (gelb = Strom);
-  ein Gerät ohne Steckdose in Reichweite zeigt im Baumodus einen roten Blitz.
+## Power
+- **Sources** have an `id` and start switched off. The **switch** turns on as soon as a body touches
+  it; the **hamster wheel** as soon as something hits the cage. Both stay on afterwards.
+- **Sockets** belong to a source via `src` and are live when it is on. Without `src` they are always live.
+- **Devices** (fan, lamp) connect automatically to the nearest socket within 120 px
+  (`TM.POWER_RANGE`) and only run when it is live. The cable is drawn (yellow = live);
+  a device with no socket in reach shows a red bolt in build mode.
 
-## Siegbedingungen (`level.win`)
-- `'basket'` (Standard): Körper 0 liegt 0,4 s lang mit weniger als 60 px/s in der Zielzone eines Korbs.
-- `'lamp'`: Alle Lampen leuchten 0,4 s lang.
+## Win conditions (`level.win`)
+- `'basket'` (default): body 0 stays in a basket's target zone for 0.4 s at less than 60 px/s.
+- `'lamp'`: all lamps are lit for 0.4 s.
 
-## Bauteile (`js/parts.js`)
-| Typ | Größe | Verhalten |
+## Parts (`js/parts.js`)
+| Type | Size | Behavior |
 |---|---|---|
-| `ramp` Rampe | 80 × 28 | schräges Brett, fällt nach rechts ab; umgedreht nach links |
-| `conveyor` Förderband | 96 × 14 | trägt Körper mit 90 px/s nach rechts; umgedreht nach links; braucht keinen Strom |
-| `trampoline` Trampolin | 52 × 22 | Fläche mit Rückprall 0,92 |
-| `fan` Ventilator | 30 × 34 | braucht Strom; bläst 130 px weit nach rechts (1100 px/s² direkt davor); umgedreht nach links |
-| `lamp` Lampe | 20 × 30 | braucht Strom; kein Hindernis |
-| `socket` Steckdose | 18 × 18 | `src` = Quelle; kein Hindernis; nur festes Levelteil |
-| `switch` Schalter | 30 × 12 | Quelle `id`; nur festes Levelteil (nahe der Decke hängend gezeichnet) |
-| `hamster` Hamsterrad | 44 × 40 | Quelle `id`; fester Kasten; nur festes Levelteil |
-| `basket` Korb | 56 × 40 | Ziel; nur festes Levelteil |
-| `beam` Balken | frei (`x1,y1,x2,y2,t`) | nur festes Levelteil |
+| `ramp` | 80 × 28 | slanted board sloping down to the right; flipped, to the left |
+| `conveyor` conveyor belt | 96 × 14 | carries bodies to the right at 90 px/s; flipped, to the left; needs no power |
+| `trampoline` | 52 × 22 | surface with restitution 0.92 |
+| `fan` | 30 × 34 | needs power; blows 130 px to the right (1100 px/s² right in front); flipped, to the left |
+| `lamp` | 20 × 30 | needs power; not an obstacle |
+| `socket` | 18 × 18 | `src` = source; not an obstacle; fixed level part only |
+| `switch` | 30 × 12 | source `id`; fixed level part only (drawn hanging near the ceiling) |
+| `hamster` hamster wheel | 44 × 40 | source `id`; solid box; fixed level part only |
+| `basket` | 56 × 40 | goal; fixed level part only |
+| `beam` | free (`x1,y1,x2,y2,t`) | fixed level part only |
 
-Platzierung ist gültig, wenn das Teil ganz im Feld liegt, keine seiner Kapseln einer anderen näher
-als 2 px kommt und es keinen Körper an seiner Startposition berührt.
+A placement is valid if the part lies fully inside the board, none of its capsules comes closer than
+2 px to another one, and it does not touch any body at its start position.
 
-## Levelformat (`js/levels.js`)
+## Level format (`js/levels.js`)
 ```js
 { id, title, goal, hint,
-  win: 'basket' | 'lamp',               // optional, Standard 'basket'
-  balls: [{ x, y, kind }],              // Körper 0 ist der Zielkörper
-  fixed: [{ type, ... }],               // feste Teile
-  inventory: { ramp: 2, ... },          // verfügbare Teile
-  solution: [{ type, x, y, flip }] }    // Referenzlösung für den Test
+  win: 'basket' | 'lamp',               // optional, default 'basket'
+  balls: [{ x, y, kind }],              // body 0 is the target body
+  fixed: [{ type, ... }],               // fixed parts
+  inventory: { ramp: 2, ... },          // available parts
+  solution: [{ type, x, y, flip }] }    // reference solution for the test
 ```
 
-## Level
-| Nr. | Titel | Idee | Inventar | Referenzlösung |
+## Levels
+| No. | Title | Idea | Inventory | Reference solution |
 |---|---|---|---|---|
-| 1 | Der erste Wurf | Bahn zum Korb verlängern | 2 Rampen, Förderband, Trampolin | 2 Rampen + Förderband |
-| 2 | Gegenwind | Ventilator in Kabelreichweite; Abstand bestimmt die Flugweite | Ventilator, Rampe | Ventilator links neben der Kugel |
-| 3 | Schaltkreis | Schwere Kugel über die Schwelle auf den Schalter leiten, dann pustet der feste Ventilator | 2 Rampen, Trampolin | 2 Rampen |
-| 4 | Hamsterkraft | Hamster mit der Kugel wecken, Lampe an die Steckdose (Ziel: Lampe) | Lampe, Trampolin, Rampe | Trampolin + Lampe |
-| 5 | Auftrieb | Ballon unter dem Brett hervorpusten und zum Deckenschalter lenken (Ziel: Lampe) | Ventilator, 2 Rampen | Ventilator + umgedrehte Rampe |
-| 6 | Kettenreaktion | Schwere Kugel nach links zum Hamster, Ventilator pustet die rote Kugel in den Korb | 2 Rampen, Ventilator, Trampolin | umgedrehte Rampe + Ventilator |
+| 1 | First Throw | extend the track to the basket | 2 ramps, conveyor belt, trampoline | 2 ramps + conveyor belt |
+| 2 | Headwind | fan within cable reach; its distance sets how far the ball flies | fan, ramp | fan left of the ball |
+| 3 | Circuit | guide the heavy ball over the bump onto the switch, then the fixed fan blows | 2 ramps, trampoline | 2 ramps |
+| 4 | Hamster Power | wake the hamster with the ball, put the lamp near the socket (goal: lamp) | lamp, trampoline, ramp | trampoline + lamp |
+| 5 | Lift-Off | blow the balloon out from under the board and steer it to the ceiling switch (goal: lamp) | fan, 2 ramps | fan + flipped ramp |
+| 6 | Chain Reaction | heavy ball goes left to the hamster, the fan blows the red ball into the basket | 2 ramps, fan, trampoline | flipped ramp + fan |
 
-Andere Lösungen als die Referenzlösung sind erlaubt.
+Solutions other than the reference solution are allowed.
 
-## Grafik
-Alles wird im Code gezeichnet (`js/render.js`), es gibt keine Bilddateien: Lochwand als Hintergrund,
-Holzbretter, blaues Trampolin, graues Band mit gelben Pfeilen, grüner Ventilator, geflochtener Korb,
-rote Kugel mit Streifen, Stahlkugel, lila Ballon, Steckdose mit Kontrolllicht, Schalter mit Knopf,
-Lampe mit Lichtschein, Hamsterrad mit eigenem, schlicht gezeichnetem Hamster (schläft oder rennt).
+## Graphics
+Everything is drawn in code (`js/render.js`); there are no image files: pegboard background,
+wooden boards, blue trampoline, grey belt with yellow arrows, green fan, woven basket, red striped
+ball, steel ball, purple balloon, socket with indicator light, switch with button, lamp with glow,
+and a hamster wheel with a simply drawn hamster of our own (sleeping or running).

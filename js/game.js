@@ -157,7 +157,7 @@
 
   function refreshUi() {
     const p = placed[selected];
-    $('run').textContent = running ? '■ Stopp' : '▶ Start';
+    $('run').textContent = running ? '■ Stop' : '▶ Start';
     $('run').classList.toggle('stop', running);
     $('flip').disabled = running || !p || !T.PARTS[p.type].flippable;
     $('remove').disabled = running || !p;
@@ -173,7 +173,7 @@
       while (acc >= T.DT) {
         T.step(world, T.DT); acc -= T.DT;
         if (world.won && $('overlay').hidden) {
-          $('overlayText').textContent = 'Level ' + level.id + ' gelöst in ' + world.time.toFixed(1) + ' s.';
+          $('overlayText').textContent = 'Level ' + level.id + ' solved in ' + world.time.toFixed(1) + ' s.';
           $('next').hidden = levelIndex + 1 >= T.LEVELS.length;
           $('overlay').hidden = false;
           if (!solved.includes(level.id)) {

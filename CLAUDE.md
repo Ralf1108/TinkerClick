@@ -1,51 +1,54 @@
 # TinkerClick
 
-Eigenständiges Physik-Rätselspiel für den Browser (Genre: Kettenreaktions-Maschinen).
-Eigener Name, eigene prozedurale Grafik, eigene Level. **Kein Nachbau eines bestehenden Spiels:**
-Der Ordner `binaries/` enthält fremde Spieldateien, wird nicht entpackt, nicht verwendet und ist
-per `.gitignore` vom Repo ausgeschlossen.
+An original physics puzzle game for the browser (genre: chain-reaction machines).
+Own name, own procedural graphics, own levels. **Not a remake of any existing game:**
+the `binaries/` folder contains third-party game files. It is never unpacked or used and is
+excluded from the repo via `.gitignore`.
 
-GitHub: https://github.com/Ralf1108/TinkerClick (Branch `main`, Lizenz MIT). README, Lizenz und
-Commit-Messages sind auf Englisch; der Spieltext ist noch Deutsch. Der README-Screenshot liegt in
-`docs/screenshot.png` (erzeugt mit `?level=6&debug=run&t=4`).
+GitHub: https://github.com/Ralf1108/TinkerClick (branch `main`, MIT license). In-game text,
+docs and commit messages are in English; code comments and test output are still partly German. The README
+screenshot is `docs/screenshot.png` (made with `?level=6&debug=run&t=4`).
 
-Details zu Spielregeln, Physik und Datenformaten: siehe [SPEC.md](SPEC.md).
+Game rules, physics and data formats: see [SPEC.md](SPEC.md).
 
-## Starten und Testen
-- Spielen: `index.html` im Browser öffnen (kein Build, kein Server nötig).
-- Test: `node test/levels.test.js` (prüft, dass jedes Level ohne Teile ungelöst bleibt und die
-  Referenzlösung gewinnt; `--trace` gibt die Kugelbahn aus).
-- Debug-URLs: `?level=3` öffnet Level 3, `?debug=solution` setzt die Referenzlösung,
-  `?debug=run&t=5` startet sie und spult 5 s vor (kombinierbar: `?level=3&debug=run&t=3`).
-- Screenshots (Edge headless): `msedge --headless --screenshot=out.png --window-size=1280,800 file:///.../index.html`.
-  Achtung: Headless-Fenster sind mindestens ~500 px breit. Smartphone-Breiten deshalb über eine
-  Hilfsseite mit `<iframe style="width:390px">` prüfen.
+## Run and test
+- Play: open `index.html` in a browser (no build, no server needed).
+- Test: `node test/levels.test.js` (checks that every level stays unsolved without parts and that
+  the reference solution wins; `--trace` prints the ball's path).
+- Debug URLs: `?level=3` opens level 3, `?debug=solution` places the reference solution,
+  `?debug=run&t=5` runs it and skips ahead 5 s (combinable: `?level=3&debug=run&t=3`).
+- Screenshots (headless Edge): `msedge --headless --screenshot=out.png --window-size=1280,800 file:///.../index.html`.
+  Note: headless windows are at least ~500 px wide, so check phone widths through a helper page
+  with `<iframe style="width:390px">`.
 
-## Aufbau
-| Datei | Inhalt |
+## Structure
+| File | Contents |
 |---|---|
-| `index.html`, `css/style.css` | Seite und Layout (Hochformat, Querformat-Handy, Desktop) |
-| `js/sim.js` | Physik, Körperarten, Stromverteilung, Weltaufbau, Siegprüfung, Platzierungsregeln (läuft auch in Node) |
-| `js/parts.js` | Bauteile: Größe und Kollisionsformen |
-| `js/levels.js` | Leveldaten samt Referenzlösung |
-| `js/render.js` | Zeichnen aller Teile auf Canvas |
-| `js/game.js` | Eingabe (Pointer Events), Bauteilleiste, Levelauswahl, Spielschleife |
+| `index.html`, `css/style.css` | Page and layout (portrait, phone landscape, desktop) |
+| `js/sim.js` | Physics, body kinds, power distribution, world setup, win check, placement rules (also runs in Node) |
+| `js/parts.js` | Parts: size and collision shapes |
+| `js/levels.js` | Level data including reference solutions |
+| `js/render.js` | Canvas drawing for all parts |
+| `js/game.js` | Input (Pointer Events), part bin, level select, game loop |
+| `.github/workflows/pages.yml` | Tests and deploys to GitHub Pages |
 
-Alle Skripte hängen sich an `globalThis.TM` (keine Module, damit `file://` funktioniert).
+All scripts attach to `globalThis.TM` (no modules, so `file://` works).
 
-## Arbeitsregeln
-- Nach jeder thematischen Änderung committen; CLAUDE.md und SPEC.md aktuell halten.
-- Jede Layout-Änderung auch bei 360–390 px Breite und im Handy-Querformat prüfen.
-- Neue Level brauchen eine `solution`, damit der Test die Lösbarkeit prüft.
+## Working rules
+- Commit after every topical change; keep CLAUDE.md and SPEC.md up to date.
+- Check every layout change at 360–390 px width and in phone landscape too.
+- New levels need a `solution` so the test can verify they are solvable.
+- Write all new text in English.
 
-## Stand
-- 6 Level spielbar und lösbar (Test prüft alle). Levelauswahl oben, gelöste Level werden in
-  `localStorage` (`tinkerclick.solved`) gemerkt; der Aufbau je Level bleibt bis zum Neuladen erhalten.
-- Deployment: `.github/workflows/pages.yml` testet und veröffentlicht `index.html`, `css/`, `js/`
-  bei jedem Push auf `main` nach https://ralf1108.github.io/TinkerClick/ (Pages-Quelle: GitHub Actions).
-- Teile: Rampe, Förderband, Trampolin, Ventilator, Lampe, Steckdose, Schalter, Hamsterrad, Korb, Balken.
-  Körper: Kugel, schwere Kugel, Ballon.
-- Level abstimmen: Positionen nicht raten, sondern per Node-Skript abtasten (Welt mit `TM.buildWorld`
-  bauen, `TM.step` laufen lassen, Gewinnbereiche ausgeben) und dann die Referenzlösung eintragen.
-- Offen: Hauptmenü, Ton, weitere Teile (Seil, Zahnrad), Drehung der Körper als echte Physik
-  (derzeit nur optisch), echter Touch-Test auf einem Gerät.
+## Status
+- 6 levels playable and solvable (the test checks all of them). Level select at the top; solved
+  levels are stored in `localStorage` (`tinkerclick.solved`, old key `kettenwerk.solved` is still
+  read); the build per level is kept until the page reloads.
+- Deployment: `.github/workflows/pages.yml` runs the tests and publishes `index.html`, `css/`, `js/`
+  on every push to `main` to https://ralf1108.github.io/TinkerClick/ (Pages source: GitHub Actions).
+- Parts: ramp, conveyor belt, trampoline, fan, lamp, socket, switch, hamster wheel, basket, beam.
+  Bodies: ball, heavy ball, balloon.
+- Tuning levels: don't guess positions. Sample them with a Node script (build the world with
+  `TM.buildWorld`, run `TM.step`, print the winning ranges), then enter the reference solution.
+- Open: main menu, sound, more parts (rope, gear), real rotational physics for bodies
+  (currently visual only), a real touch test on a device.

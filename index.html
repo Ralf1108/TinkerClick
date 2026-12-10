@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,26 +10,26 @@
 <div id="app">
   <header>
     <h1>TinkerClick</h1>
-    <nav id="levels" aria-label="Level"></nav>
+    <nav id="levels" aria-label="Levels"></nav>
     <p id="goal"></p>
   </header>
   <div id="stage">
     <canvas id="field"></canvas>
     <div id="overlay" hidden>
       <div class="card">
-        <h2>Geschafft!</h2>
+        <h2>Solved!</h2>
         <p id="overlayText"></p>
-        <button id="next" class="primary">Nächstes Level</button>
-        <button id="again">Weiterbasteln</button>
+        <button id="next" class="primary">Next level</button>
+        <button id="again">Keep tinkering</button>
       </div>
     </div>
   </div>
   <div id="side">
     <div id="controls">
       <button id="run" class="primary">▶ Start</button>
-      <button id="flip" disabled>⇄ Umdrehen</button>
-      <button id="remove" disabled>✕ Entfernen</button>
-      <button id="hintBtn">? Tipp</button>
+      <button id="flip" disabled>⇄ Flip</button>
+      <button id="remove" disabled>✕ Remove</button>
+      <button id="hintBtn">? Hint</button>
     </div>
     <p id="hint" hidden></p>
     <div id="bin"></div>

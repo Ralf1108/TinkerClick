@@ -6,9 +6,9 @@
   T.LEVELS = [
     {
       id: 1,
-      title: 'Der erste Wurf',
-      goal: 'Bring die rote Kugel in den Korb.',
-      hint: 'Verlängere die Bahn mit den Rampen und lass das Förderband den Rest erledigen.',
+      title: 'First Throw',
+      goal: 'Get the red ball into the basket.',
+      hint: 'Extend the track with the ramps and let the conveyor belt do the rest.',
       balls: [{ x: 50, y: 70 }],
       fixed: [
         { type: 'beam', x1: 24, y1: 96, x2: 190, y2: 130 },
@@ -24,9 +24,9 @@
     },
     {
       id: 2,
-      title: 'Gegenwind',
-      goal: 'Puste die Kugel vom Regal in den Korb.',
-      hint: 'Der Ventilator läuft nur in Kabelreichweite der Steckdose. Sein Abstand zur Kugel bestimmt, wie weit sie fliegt.',
+      title: 'Headwind',
+      goal: 'Blow the ball off the shelf into the basket.',
+      hint: 'The fan only runs within cable reach of the socket. Its distance to the ball decides how far the ball flies.',
       balls: [{ x: 150, y: 139 }],
       fixed: [
         { type: 'beam', x1: 60, y1: 150, x2: 300, y2: 150 },
@@ -39,9 +39,9 @@
     },
     {
       id: 3,
-      title: 'Schaltkreis',
-      goal: 'Bring die rote Kugel in den Korb. Der Ventilator hat noch keinen Strom.',
-      hint: 'Die schwere Kugel muss über die Schwelle auf den Schalter rollen.',
+      title: 'Circuit',
+      goal: 'Get the red ball into the basket. The fan has no power yet.',
+      hint: 'The heavy ball has to roll over the bump onto the switch.',
       balls: [{ x: 390, y: 109 }, { x: 330, y: 205, kind: 'heavy' }],
       fixed: [
         { type: 'beam', x1: 290, y1: 120, x2: 480, y2: 120 },
@@ -61,10 +61,10 @@
     },
     {
       id: 4,
-      title: 'Hamsterkraft',
-      goal: 'Bring die Lampe zum Leuchten.',
+      title: 'Hamster Power',
+      goal: 'Make the lamp light up.',
       win: 'lamp',
-      hint: 'Wecke den Hamster mit der Kugel. Die Lampe braucht eine Steckdose in der Nähe.',
+      hint: 'Wake the hamster with the ball. The lamp needs a socket nearby.',
       balls: [{ x: 50, y: 70 }],
       fixed: [
         { type: 'beam', x1: 24, y1: 96, x2: 190, y2: 130 },
@@ -79,10 +79,10 @@
     },
     {
       id: 5,
-      title: 'Auftrieb',
-      goal: 'Bring die Lampe zum Leuchten. Der Ballon steckt unter dem Brett fest.',
+      title: 'Lift-Off',
+      goal: 'Make the lamp light up. The balloon is stuck under the board.',
       win: 'lamp',
-      hint: 'Puste den Ballon unter dem Brett hervor und lenke ihn mit einer Rampe zum Schalter an der Decke.',
+      hint: 'Blow the balloon out from under the board and guide it with a ramp to the switch on the ceiling.',
       balls: [{ x: 200, y: 265, kind: 'balloon' }],
       fixed: [
         { type: 'beam', x1: 170, y1: 250, x2: 290, y2: 250 },
@@ -99,9 +99,9 @@
     },
     {
       id: 6,
-      title: 'Kettenreaktion',
-      goal: 'Bring die rote Kugel in den Korb.',
-      hint: 'Erst den Hamster wecken, dann pustet der Ventilator. Die schwere Kugel muss dafür nach links.',
+      title: 'Chain Reaction',
+      goal: 'Get the red ball into the basket.',
+      hint: 'Wake the hamster first, then the fan starts blowing. For that, the heavy ball has to go left.',
       balls: [{ x: 410, y: 189 }, { x: 50, y: 70, kind: 'heavy' }],
       fixed: [
         { type: 'beam', x1: 24, y1: 96, x2: 190, y2: 130 },

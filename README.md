@@ -29,8 +29,6 @@ browser. No install needed.
 3. Select a part to **flip** or **remove** it.
 4. Press **▶ Start** to run the machine. Stuck? Try **? Hint**.
 
-> The in-game text is currently in German.
-
 ### Debug URLs
 
 | URL parameter | Effect |
@@ -71,7 +69,6 @@ from `file://`.
 - Main menu and sound
 - More parts (rope, gears)
 - Real rotational physics for bodies
-- English translation of the in-game text
 
 ## Deployment
 
