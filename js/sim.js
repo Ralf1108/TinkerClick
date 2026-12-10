@@ -65,7 +65,7 @@
   function collideBallSeg(b, s, dt) {
     const dx = s.bx - s.ax, dy = s.by - s.ay;
     const L2 = dx * dx + dy * dy;
-    const u = L2 ? clamp(((b.x - s.ax) * dx + (b.y - s.ay) * dy) / L2, 0, 1) : 0;
+    const raw = L2 ? ((b.x - s.ax) * dx + (b.y - s.ay) * dy) / L2 : 0, u = clamp(raw, 0, 1);
     let nx = b.x - (s.ax + dx * u), ny = b.y - (s.ay + dy * u);
     let d = Math.hypot(nx, ny);
     const R = b.r + s.t;
@@ -84,9 +84,13 @@
     // Reibung entlang der Oberflaeche, relativ zur Bandgeschwindigkeit
     const tx = -ny, ty = nx;
     let svx = 0, svy = 0;
-    if (s.sv && L2) { const L = Math.sqrt(L2); svx = (dx / L) * s.sv; svy = (dy / L) * s.sv; }
+    // Das Band treibt nur auf der geraden Flaeche. An den runden Enden wuerde seine starke Reibung
+    // den Koerper festhalten; dort gleitet er fast reibungsfrei weiter und fliegt ueber die Kante.
+    const cap = s.sv && (raw < 0 || raw > 1);
+    if (s.sv && L2 && !cap) { const L = Math.sqrt(L2); svx = (dx / L) * s.sv; svy = (dy / L) * s.sv; }
+    const fric = cap ? 30 : s.fric;
     const vt = (b.vx - svx) * tx + (b.vy - svy) * ty;
-    const dv = clamp(vt, -s.fric * dt, s.fric * dt);
+    const dv = clamp(vt, -fric * dt, fric * dt);
     b.vx -= dv * tx;
     b.vy -= dv * ty;
     return true;

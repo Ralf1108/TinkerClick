@@ -77,6 +77,9 @@ version) are migrated to one star each.
 - Body–capsule collision: the body is pushed out, its normal velocity is reflected with `rest`
   (no bounce below 40 px/s so bodies come to rest), and `fric` (px/s²) brakes it along the surface
   relative to the belt speed `sv`.
+- A conveyor belt only drives and grips on its straight run. On its rounded ends it acts like a
+  smooth surface (friction 30), so bodies leave the belt at belt speed and fly over the edge
+  instead of sticking to the end.
 - Body–body: impact with masses, restitution 0.6.
 - Wind zones (fan): rectangle; the acceleration falls off linearly with distance to zero and is
   multiplied by the body's wind sensitivity.
@@ -140,15 +143,15 @@ moved by up to 10 px (measured with a Node script, 200 samples).
 |---|---|---|---|---|---|
 | 1 | `roll-in` Roll In | one ramp under the drop | ramp | ramp | 98 % |
 | 2 | `wrong-way` Wrong Way | catch the ball with the belt and flip it | conveyor belt | flipped belt | 100 % |
-| 3 | `first-throw` First Throw | extend the track to the basket | 2 ramps, conveyor belt, trampoline | 2 ramps + belt | 71 % |
+| 3 | `first-throw` First Throw | extend the track to the basket | 2 ramps, conveyor belt, trampoline | 2 ramps + belt | 87 % |
 | 4 | `headwind` Headwind | fan on the shelf within cable reach; a backboard catches long shots | fan, ramp | fan left of the ball | 60 % |
 | 5 | `circuit` Circuit | heavy ball over the bump onto the switch, then the fixed fan blows | 2 ramps, trampoline | 2 ramps | 91 % |
 | 6 | `hamster-power` Hamster Power | wake the hamster with the ball, lamp near the socket (goal: lamp) | lamp, trampoline, ramp | trampoline + lamp | 87 % |
 | 7 | `lift-off` Lift-Off | blow the balloon out and steer it to the ceiling switch (goal: lamp) | fan, 2 ramps | fan + flipped ramp | 98 % |
 | 8 | `chain-reaction` Chain Reaction | heavy ball to the hamster, the fan blows the red ball into the basket | 2 ramps, fan, trampoline | flipped ramp + fan | 100 % |
 
-In the game the numbers for levels 3 and 4 are effectively higher, because parts settle on the
-nearest valid spot. Solutions other than the reference solution are allowed.
+In the game the number for level 4 is effectively higher, because the fan settles on the
+nearest valid spot on the shelf. Solutions other than the reference solution are allowed.
 
 ## Graphics (`js/render.js`)
 Everything is drawn in code; the only image files are the app icon and the link preview in

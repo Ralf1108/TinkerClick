@@ -32,7 +32,7 @@
         { type: 'beam', x1: 400, y1: 358, x2: 400, y2: 384, t: 5 },
       ],
       inventory: { conveyor: 1 },
-      solution: [{ type: 'conveyor', x: 458, y: 180, flip: true }],
+      solution: [{ type: 'conveyor', x: 500, y: 200, flip: true }],
     },
     {
       key: 'first-throw',
@@ -49,7 +49,7 @@
       solution: [
         { type: 'ramp', x: 240, y: 156 },
         { type: 'ramp', x: 320, y: 184 },
-        { type: 'conveyor', x: 436, y: 210 },
+        { type: 'conveyor', x: 424, y: 224 },
       ],
     },
     {
