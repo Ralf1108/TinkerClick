@@ -17,12 +17,18 @@ to the build state; parts stay where they are and can still be changed.
 | Move part | drag on the board | – |
 | Select part | tap | – |
 | Flip | "Flip" button | R |
-| Remove | "Remove" button or drag back into the bin | Delete |
+| Remove | "Remove" button or drag back into the bin | Delete / Backspace |
 | Start/Stop | button | Space |
+| Show hint | "Hint" button (toggles the level's hint text) | – |
 | Change level | number buttons at the top, "Next level" after a win | – |
 
 On touch, a new part appears 30 px above the finger so it stays visible. Invalid positions (dashed
 red) are rejected: new parts go back to the bin, moved parts jump back to where they were.
+
+After a win an overlay shows "Solved!" with the time and the buttons "Next level" and
+"Keep tinkering". Solved levels are marked in the level bar and stored in `localStorage`
+(`tinkerclick.solved`; the old key `kettenwerk.solved` is still read). The build of each level is
+kept until the page reloads.
 
 ## Physics (`js/sim.js`)
 - Fixed time step 1/120 s with 2 substeps, gravity 600 px/s², speed limit 1500 px/s.
@@ -98,3 +104,12 @@ Everything is drawn in code (`js/render.js`); there are no image files: pegboard
 wooden boards, blue trampoline, grey belt with yellow arrows, green fan, woven basket, red striped
 ball, steel ball, purple balloon, socket with indicator light, switch with button, lamp with glow,
 and a hamster wheel with a simply drawn hamster of our own (sleeping or running).
+
+## Language
+All in-game text is English (`index.html`, part names in `js/parts.js`, titles, goals and hints in
+`js/levels.js`, status texts in `js/game.js`). There is no translation layer yet.
+
+## Deployment
+`.github/workflows/pages.yml` runs `node test/levels.test.js` on every push to `main` and, if it
+passes, publishes `index.html`, `css/` and `js/` to GitHub Pages
+(https://ralf1108.github.io/TinkerClick/). Pages source in the repo settings: GitHub Actions.
